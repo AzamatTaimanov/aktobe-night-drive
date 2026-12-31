@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#05070b" />
+  <meta name="description" content="Aktobe Night Drive — ночной симулятор вождения от первого лица." />
+  <title>Aktobe Night Drive</title>
+  <link rel="stylesheet" href="./style.css" />
+</head>
+<body>
+  <div id="game">
+    <div id="loading"><div class="loader"></div><strong>AKTOBE NIGHT DRIVE</strong><span>Загрузка ночного города…</span></div>
+    <div id="hud">
+      <div class="brand">AKTOBE <span>NIGHT DRIVE</span></div>
+      <div class="speed"><strong id="speed">0</strong><small>KM/H</small></div>
+      <div class="hint" id="hint">W / ↑ — газ · S / ↓ — тормоз · A D — руль</div>
+      <button id="fullscreen" aria-label="Полный экран">⛶</button>
+    </div>
+    <div id="mobile-controls" aria-label="Мобильное управление">
+      <div class="steering">
+        <button class="touch-btn steer" data-control="left" aria-label="Повернуть влево">‹</button>
+        <button class="touch-btn steer" data-control="right" aria-label="Повернуть вправо">›</button>
+      </div>
+      <div class="pedals">
+        <button class="touch-btn pedal brake" data-control="brake">ТОРМОЗ</button>
+        <button class="touch-btn pedal gas" data-control="gas">ГАЗ</button>
+      </div>
+      <div class="extras">
+        <button class="touch-btn small" data-control="handbrake">РУЧНИК</button>
+        <button class="touch-btn small" id="lights">ФАРЫ: ВКЛ</button>
+      </div>
+    </div>
+    <div id="error" hidden></div>
+  </div>
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>
