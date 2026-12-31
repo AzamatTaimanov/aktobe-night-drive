@@ -1,5 +1,5 @@
 import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js";
-import { createCar } from "./car.js";
+import { createCar } from "./car.js?v=20261231-2";
 import { createNightCity } from "./city.js";
 import { createControls } from "./controls.js";
 
