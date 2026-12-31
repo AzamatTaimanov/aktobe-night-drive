@@ -152,7 +152,7 @@ export function createCar(scene) {
   box(root,[.22,.09,.30],[1.12,1.20,-.32],black);
 
   const camera=new THREE.PerspectiveCamera(76,innerWidth/innerHeight,.05,1300);
-  camera.position.set(-.48,1.46,.94);
+  camera.position.set(-.48,1.44,.82);
   root.add(camera);
 
   const headlightL=new THREE.SpotLight(0xffe5b5,150,115,Math.PI/7,.45,1.3);
