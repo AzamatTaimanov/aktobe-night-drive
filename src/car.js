@@ -1,4 +1,5 @@
 import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js";
+import { createVehiclePhysics } from "./vehicle-physics.js";
 
 export function createCar(scene) {
   const root = new THREE.Group();
@@ -108,24 +109,26 @@ export function createCar(scene) {
   headlightL.target.position.set(-.65,.1,-48); headlightR.target.position.set(.65,.1,-48);
   root.add(headlightL,headlightL.target,headlightR,headlightR.target);
 
-  let speed=0, yaw=0;
+  const physics = createVehiclePhysics();
   return {
     root,camera,wheelPivot,
-    get speed(){return speed;},
+    get speed(){ return physics.state.speed; },
+    get slipAngle(){ return physics.state.slipAngle; },
     update(input,dt){
-      const throttle=input.gas?1:0, brake=input.brake?1:0;
-      const maxSpeed=42;
-      speed += throttle*15*dt;
-      speed -= brake*30*dt;
-      speed -= (input.handbrake?17:2.1)*dt*Math.sign(speed||1);
-      speed=THREE.MathUtils.clamp(speed,-9,maxSpeed);
-      const steer=(input.left?1:0)-(input.right?1:0);
-      yaw += steer*THREE.MathUtils.clamp(Math.abs(speed)/15,0,1)*1.05*dt*Math.sign(speed||1);
-      root.rotation.y=yaw;
-      root.position.x += -Math.sin(yaw)*speed*dt;
-      root.position.z += -Math.cos(yaw)*speed*dt;
-      wheelPivot.rotation.z=THREE.MathUtils.damp(wheelPivot.rotation.z,-steer*.48,9,dt);
-      return speed;
+      const state = physics.update(input,dt);
+      root.rotation.y = state.yaw;
+
+      // Convert local forward/sideways velocity into world-space movement.
+      const forward = state.speed;
+      const sideways = state.lateralSpeed;
+      root.position.x += (-Math.sin(state.yaw)*forward + Math.cos(state.yaw)*sideways)*dt;
+      root.position.z += (-Math.cos(state.yaw)*forward - Math.sin(state.yaw)*sideways)*dt;
+
+      // Steering wheel follows the simulated front-wheel angle.
+      wheelPivot.rotation.z = THREE.MathUtils.damp(
+        wheelPivot.rotation.z, -state.steering, 8, dt
+      );
+      return state.speed;
     }
   };
 }
