@@ -29,13 +29,29 @@ export function createCar(scene) {
   cabinLight.position.set(0,1.58,.05);
   root.add(cabinLight);
 
+  // Curved A-pillars and windshield header replace the box-like cabin outline.
+  const cabinFrameMaterial = new THREE.MeshStandardMaterial({
+    color: 0x171a1e, roughness: 0.72, metalness: 0.18
+  });
+  function curvedFrame(points, radius) {
+    const curve = new THREE.CatmullRomCurve3(points.map(p => new THREE.Vector3(...p)));
+    const frame = new THREE.Mesh(
+      new THREE.TubeGeometry(curve, 28, radius, 10, false),
+      cabinFrameMaterial
+    );
+    frame.castShadow = true;
+    root.add(frame);
+  }
+  curvedFrame([[-1.08,1.02,-1.08],[-1.06,1.42,-1.02],[-.88,1.76,-.91],[0,1.82,-.86]], .045);
+  curvedFrame([[1.08,1.02,-1.08],[1.06,1.42,-1.02],[.88,1.76,-.91],[0,1.82,-.86]], .045);
+
   // Broad dashboard with a raised instrument cluster and center stack.
-  box(root,[2.18,.18,.72],[0,.96,-.79],leather);
-  box(root,[2.12,.075,.16],[0,1.085,-1.08],softLeather);
-  box(root,[2.0,.055,.08],[0,.87,-.48],black);
-  box(root,[.14,.94,.17],[-1.04,1.36,-.82],softLeather);
-  box(root,[.14,.94,.17],[1.04,1.36,-.82],softLeather);
-  box(root,[2.08,.09,.12],[0,1.83,-.82],black);
+  box(root,[2.05,.13,.58],[0,.91,-.83],leather);
+  box(root,[2.00,.055,.12],[0,1.005,-1.08],softLeather);
+  box(root,[1.94,.045,.07],[0,.825,-.55],black);
+  box(root,[.12,.78,.14],[-1.04,1.29,-.84],softLeather);
+  box(root,[.12,.78,.14],[1.04,1.29,-.84],softLeather);
+  box(root,[1.98,.065,.10],[0,1.69,-.84],black);
 
   // Driver instrument binnacle: two illuminated dials and a central information display.
   box(root,[.82,.32,.22],[-.48,1.18,-.61],black);
@@ -75,20 +91,20 @@ export function createCar(scene) {
 
   // Larger, higher three-spoke steering wheel, moved into the driver's field of view.
   const wheelPivot=new THREE.Group();
-  wheelPivot.position.set(-.43,1.20,-.10);
+  wheelPivot.position.set(-.43,1.13,-.02);
   root.add(wheelPivot);
-  const wheel=new THREE.Mesh(new THREE.TorusGeometry(.285,.038,14,64),black);
+  const wheel=new THREE.Mesh(new THREE.TorusGeometry(.235,.026,14,64),black);
   wheelPivot.add(wheel);
-  const innerRing=new THREE.Mesh(new THREE.TorusGeometry(.246,.007,8,48),brushed);
+  const innerRing=new THREE.Mesh(new THREE.TorusGeometry(.202,.005,8,48),brushed);
   wheelPivot.add(innerRing);
-  const hub=new THREE.Mesh(new THREE.CylinderGeometry(.083,.083,.05,32),trim);
+  const hub=new THREE.Mesh(new THREE.CylinderGeometry(.067,.067,.04,32),trim);
   hub.rotation.x=Math.PI/2; wheelPivot.add(hub);
-  box(wheelPivot,[.038,.37,.05],[0,0,-.012],brushed);
-  const spokeL=box(wheelPivot,[.22,.04,.05],[-.115,-.05,-.012],brushed);
+  box(wheelPivot,[.026,.30,.04],[0,0,-.012],brushed);
+  const spokeL=box(wheelPivot,[.17,.03,.04],[-.09,-.04,-.012],brushed);
   spokeL.rotation.z=-.48;
-  const spokeR=box(wheelPivot,[.22,.04,.05],[.115,-.05,-.012],brushed);
+  const spokeR=box(wheelPivot,[.17,.03,.04],[.09,-.04,-.012],brushed);
   spokeR.rotation.z=.48;
-  const emblem=new THREE.Mesh(new THREE.CircleGeometry(.038,32),amber);
+  const emblem=new THREE.Mesh(new THREE.CircleGeometry(.029,32),amber);
   emblem.position.set(0,0,.03); wheelPivot.add(emblem);
 
   // Door panels, armrests and mirrors.
@@ -100,7 +116,7 @@ export function createCar(scene) {
   box(root,[.22,.09,.30],[1.12,1.20,-.32],black);
 
   const camera=new THREE.PerspectiveCamera(76,innerWidth/innerHeight,.05,1300);
-  camera.position.set(-.12,1.48,.20);
+  camera.position.set(-.43,1.39,.62);
   root.add(camera);
 
   const headlightL=new THREE.SpotLight(0xffe5b5,150,115,Math.PI/7,.45,1.3);
