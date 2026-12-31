@@ -45,13 +45,49 @@ export function createCar(scene) {
   curvedFrame([[-1.08,1.02,-1.08],[-1.06,1.42,-1.02],[-.88,1.76,-.91],[0,1.82,-.86]], .045);
   curvedFrame([[1.08,1.02,-1.08],[1.06,1.42,-1.02],[.88,1.76,-.91],[0,1.82,-.86]], .045);
 
-  // Broad dashboard with a raised instrument cluster and center stack.
-  box(root,[2.05,.13,.58],[0,.91,-.83],leather);
-  box(root,[2.00,.055,.12],[0,1.005,-1.08],softLeather);
-  box(root,[1.94,.045,.07],[0,.825,-.55],black);
-  box(root,[.12,.78,.14],[-1.04,1.29,-.84],softLeather);
-  box(root,[.12,.78,.14],[1.04,1.29,-.84],softLeather);
-  box(root,[1.98,.065,.10],[0,1.69,-.84],black);
+  // Sculpted, low dashboard: a tapered profile instead of a rectangular box.
+  const dashShape = new THREE.Shape();
+  dashShape.moveTo(-1.02,0.78);
+  dashShape.quadraticCurveTo(-0.72,0.90,-0.35,0.91);
+  dashShape.lineTo(0.28,0.88);
+  dashShape.quadraticCurveTo(0.72,0.87,1.02,0.77);
+  dashShape.lineTo(0.98,0.68);
+  dashShape.quadraticCurveTo(0.45,0.73,0,0.72);
+  dashShape.quadraticCurveTo(-0.55,0.73,-0.98,0.68);
+  dashShape.closePath();
+  const dashGeometry = new THREE.ExtrudeGeometry(dashShape,{
+    depth:0.48, bevelEnabled:true, bevelSegments:3,
+    steps:1, bevelSize:0.035, bevelThickness:0.025, curveSegments:12
+  });
+  const dashboard = new THREE.Mesh(dashGeometry,leather);
+  dashboard.position.z = -1.10;
+  dashboard.castShadow = true;
+  dashboard.receiveShadow = true;
+  root.add(dashboard);
+  // Soft upper pad and thin metallic accent following the dashboard width.
+  const dashAccent = new THREE.Mesh(
+    new THREE.TubeGeometry(
+      new THREE.QuadraticBezierCurve3(
+        new THREE.Vector3(-.94,.82,-1.115),
+        new THREE.Vector3(0,.94,-1.115),
+        new THREE.Vector3(.94,.81,-1.115)
+      ),32,.009,8,false
+    ),brushed
+  );
+  root.add(dashAccent);
+  // Lower centre console tapers towards the gear selector.
+  const consoleShape = new THREE.Shape();
+  consoleShape.moveTo(.08,.78);
+  consoleShape.lineTo(.62,.78);
+  consoleShape.lineTo(.49,.57);
+  consoleShape.lineTo(.22,.57);
+  consoleShape.closePath();
+  const consoleMesh = new THREE.Mesh(
+    new THREE.ExtrudeGeometry(consoleShape,{depth:.70,bevelEnabled:true,bevelSize:.025,bevelThickness:.02,steps:1}),
+    softLeather
+  );
+  consoleMesh.position.set(0,0,-.68);
+  root.add(consoleMesh);
 
   // Driver instrument binnacle: two illuminated dials and a central information display.
   box(root,[.82,.32,.22],[-.48,1.18,-.61],black);
@@ -91,15 +127,15 @@ export function createCar(scene) {
 
   // Larger, higher three-spoke steering wheel, moved into the driver's field of view.
   const wheelPivot=new THREE.Group();
-  wheelPivot.position.set(-.43,1.13,-.02);
+  wheelPivot.position.set(-.48,1.10,-.02);
   root.add(wheelPivot);
-  const wheel=new THREE.Mesh(new THREE.TorusGeometry(.235,.026,14,64),black);
+  const wheel=new THREE.Mesh(new THREE.TorusGeometry(.205,.023,14,64),black);
   wheelPivot.add(wheel);
-  const innerRing=new THREE.Mesh(new THREE.TorusGeometry(.202,.005,8,48),brushed);
+  const innerRing=new THREE.Mesh(new THREE.TorusGeometry(.176,.004,8,48),brushed);
   wheelPivot.add(innerRing);
-  const hub=new THREE.Mesh(new THREE.CylinderGeometry(.067,.067,.04,32),trim);
+  const hub=new THREE.Mesh(new THREE.CylinderGeometry(.058,.058,.035,32),trim);
   hub.rotation.x=Math.PI/2; wheelPivot.add(hub);
-  box(wheelPivot,[.026,.30,.04],[0,0,-.012],brushed);
+  box(wheelPivot,[.022,.26,.035],[0,0,-.012],brushed);
   const spokeL=box(wheelPivot,[.17,.03,.04],[-.09,-.04,-.012],brushed);
   spokeL.rotation.z=-.48;
   const spokeR=box(wheelPivot,[.17,.03,.04],[.09,-.04,-.012],brushed);
@@ -116,7 +152,7 @@ export function createCar(scene) {
   box(root,[.22,.09,.30],[1.12,1.20,-.32],black);
 
   const camera=new THREE.PerspectiveCamera(76,innerWidth/innerHeight,.05,1300);
-  camera.position.set(-.43,1.39,.62);
+  camera.position.set(-.48,1.46,.94);
   root.add(camera);
 
   const headlightL=new THREE.SpotLight(0xffe5b5,150,115,Math.PI/7,.45,1.3);
