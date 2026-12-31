@@ -243,7 +243,8 @@ export function createCar(scene) {
   tube(root,[[-.88,.77,-.69],[-.98,.79,-.82],[-1.02,.84,-.98]],.035,mat.soft,18);
 
   const camera=new THREE.PerspectiveCamera(62,innerWidth/innerHeight,.05,1300);
-  camera.position.set(-.48,1.43,.58);\n  camera.rotation.x=-.12;
+  camera.position.set(-.48,1.43,.58);
+  camera.rotation.x=-.12;
   root.add(camera);
 
   // Headlights retain the existing root-child SpotLight contract used by main.js.
