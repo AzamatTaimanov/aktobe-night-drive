@@ -65,7 +65,7 @@ export function createCar(scene) {
   const dash = addMesh(root,dashGeo,mat.leather,[0,0,-1.18]);
   dash.scale.z = 1;
   // Upper leather brow and lower sculpted fascia.
-  tube(root,[[-.98,1.045,-1.19],[-.55,1.09,-1.19],[0,1.075,-1.19],[.58,1.09,-1.19],[.98,1.035,-1.19]],.025,mat.soft);
+  tube(root,[[-.98,1.045,-.66],[-.55,1.09,-.66],[0,1.075,-.66],[.58,1.09,-.66],[.98,1.035,-.66]],.025,mat.soft);
   tube(root,[[-.92,.79,-.91],[-.45,.77,-.91],[0,.78,-.91],[.52,.78,-.91],[.94,.81,-.91]],.012,mat.darkMetal);
 
   // Carbon-fibre centre fascia and rising centre tunnel.
@@ -158,13 +158,13 @@ export function createCar(scene) {
     addMesh(parent,new THREE.CircleGeometry(.012,24),mat.black,[x,y,z+.014]);
     flatRing(parent,r+.012,.003,[x,y,z+.003],mat.redGlow);
   }
-  turbine(root,-.91,.925,-.86,.072);
-  turbine(root,.20,.985,-.80,.066);
-  turbine(root,.43,.985,-.80,.066);
-  turbine(root,.66,.985,-.80,.066);
+  turbine(root,-.91,.925,-.635,.072);
+  turbine(root,.20,.985,-.625,.066);
+  turbine(root,.43,.985,-.625,.066);
+  turbine(root,.66,.985,-.625,.066);
 
   // AMG red ambient strips, deliberately emissive instead of shadow-heavy point lights.
-  tube(root,[[-.98,1.065,-.91],[-.52,1.085,-.91],[0,1.075,-.91],[.55,1.085,-.91],[.98,1.055,-.91]],.006,mat.redEmissive,36);
+  tube(root,[[-.98,1.065,-.655],[-.52,1.085,-.655],[0,1.075,-.655],[.55,1.085,-.655],[.98,1.055,-.655]],.006,mat.redEmissive,36);
   tube(root,[[.12,.80,-.60],[.22,.73,-.25],[.35,.67,.08]],.005,mat.redEmissive,24);
   tube(root,[[-1.03,.91,.12],[-1.03,.91,-.25],[-.98,.93,-.60]],.005,mat.redEmissive,20);
 
@@ -242,8 +242,8 @@ export function createCar(scene) {
   tube(root,[[.80,.78,-.69],[.95,.80,-.82],[1.02,.85,-.98]],.035,mat.soft,18);
   tube(root,[[-.88,.77,-.69],[-.98,.79,-.82],[-1.02,.84,-.98]],.035,mat.soft,18);
 
-  const camera=new THREE.PerspectiveCamera(60,innerWidth/innerHeight,.05,1300);
-  camera.position.set(-.48,1.48,.58);
+  const camera=new THREE.PerspectiveCamera(62,innerWidth/innerHeight,.05,1300);
+  camera.position.set(-.48,1.43,.58);\n  camera.rotation.x=-.12;
   root.add(camera);
 
   // Headlights retain the existing root-child SpotLight contract used by main.js.
@@ -283,7 +283,7 @@ export function createCar(scene) {
       // Restrained first-person body response, no change to vehicle dynamics.
       cameraBob=THREE.MathUtils.damp(cameraBob,THREE.MathUtils.clamp(-acceleration*.0018,-.045,.045),4,dt);
       cameraLean=THREE.MathUtils.damp(cameraLean,THREE.MathUtils.clamp(-state.yawRate*.018,-.035,.035),5,dt);
-      camera.position.y=1.48+cameraBob;
+      camera.position.y=1.43+cameraBob;
       camera.position.x=-.48+cameraLean;
       return state.speed;
     }
