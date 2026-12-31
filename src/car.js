@@ -4,13 +4,13 @@ export function createCar(scene) {
   const root = new THREE.Group();
   scene.add(root);
 
-  const leather = new THREE.MeshStandardMaterial({color:0x24272b,roughness:.82});
-  const softLeather = new THREE.MeshStandardMaterial({color:0x11151a,roughness:.9});
-  const black = new THREE.MeshStandardMaterial({color:0x080b10,roughness:.55});
-  const trim = new THREE.MeshStandardMaterial({color:0x555b61,roughness:.28,metalness:.82});
-  const brushed = new THREE.MeshStandardMaterial({color:0x777b80,roughness:.35,metalness:.72});
-  const screen = new THREE.MeshBasicMaterial({color:0x101d27});
-  const amber = new THREE.MeshBasicMaterial({color:0xe7bd78});
+  const leather = new THREE.MeshStandardMaterial({color:0x34363a,roughness:.82,emissive:0x090a0b});
+  const softLeather = new THREE.MeshStandardMaterial({color:0x191c20,roughness:.9,emissive:0x050607});
+  const black = new THREE.MeshStandardMaterial({color:0x0b0e12,roughness:.55});
+  const trim = new THREE.MeshStandardMaterial({color:0x62676d,roughness:.28,metalness:.78});
+  const brushed = new THREE.MeshStandardMaterial({color:0x92979c,roughness:.35,metalness:.68});
+  const screen = new THREE.MeshBasicMaterial({color:0x183044});
+  const amber = new THREE.MeshBasicMaterial({color:0xf0c982});
   const white = new THREE.MeshBasicMaterial({color:0xe9edf0});
 
   function box(parent,size,pos,material) {
@@ -23,80 +23,83 @@ export function createCar(scene) {
     mesh.position.set(...pos); parent.add(mesh); return mesh;
   }
 
-  // Wide, layered dashboard and upper leather brow.
-  box(root,[2.18,.18,.72],[0,.91,-.79],leather);
-  box(root,[2.12,.075,.16],[0,1.035,-1.08],softLeather);
-  box(root,[2.0,.055,.08],[0,.82,-.48],black);
-  box(root,[.14,.94,.17],[-1.04,1.34,-.82],softLeather);
-  box(root,[.14,.94,.17],[1.04,1.34,-.82],softLeather);
+  // Cockpit ambient illumination makes the dark leather and trim readable at night.
+  const cabinLight=new THREE.PointLight(0xffd9a0,2.2,4.2,2);
+  cabinLight.position.set(0,1.58,.05);
+  root.add(cabinLight);
+
+  // Broad dashboard with a raised instrument cluster and center stack.
+  box(root,[2.18,.18,.72],[0,.96,-.79],leather);
+  box(root,[2.12,.075,.16],[0,1.085,-1.08],softLeather);
+  box(root,[2.0,.055,.08],[0,.87,-.48],black);
+  box(root,[.14,.94,.17],[-1.04,1.36,-.82],softLeather);
+  box(root,[.14,.94,.17],[1.04,1.36,-.82],softLeather);
   box(root,[2.08,.09,.12],[0,1.83,-.82],black);
 
-  // Driver instrument hood and illuminated analog-style dials.
-  box(root,[.78,.30,.22],[-.48,1.105,-.61],black);
+  // Driver instrument binnacle: two illuminated dials and a central information display.
+  box(root,[.82,.32,.22],[-.48,1.18,-.61],black);
   for(let i=0;i<2;i++){
-    const x=-.66+i*.34;
-    const face=new THREE.Mesh(new THREE.CircleGeometry(.125,48),new THREE.MeshBasicMaterial({color:0x071018}));
-    face.position.set(x,1.12,-.485); root.add(face);
-    const ring=new THREE.Mesh(new THREE.RingGeometry(.126,.139,48),amber);
-    ring.position.set(x,1.12,-.478); root.add(ring);
-    const tickMat=new THREE.MeshBasicMaterial({color:0xb5c1c9});
-    for(let n=0;n<9;n++){
-      const a=(-Math.PI*.78)+(n/8)*Math.PI*1.56;
-      const tick=new THREE.Mesh(new THREE.BoxGeometry(.008,.022,.006),tickMat);
-      tick.position.set(x+Math.sin(a)*.105,1.12+Math.cos(a)*.105,-.468);
+    const x=-.67+i*.35;
+    const face=new THREE.Mesh(new THREE.CircleGeometry(.135,48),new THREE.MeshBasicMaterial({color:0x071018}));
+    face.position.set(x,1.19,-.485); root.add(face);
+    const ring=new THREE.Mesh(new THREE.RingGeometry(.136,.15,48),amber);
+    ring.position.set(x,1.19,-.478); root.add(ring);
+    for(let n=0;n<11;n++){
+      const a=(-Math.PI*.78)+(n/10)*Math.PI*1.56;
+      const tick=new THREE.Mesh(new THREE.BoxGeometry(.008,.022,.006),white);
+      tick.position.set(x+Math.sin(a)*.113,1.19+Math.cos(a)*.113,-.468);
       tick.rotation.z=-a; root.add(tick);
     }
-    const needle=new THREE.Mesh(new THREE.BoxGeometry(.009,.085,.008),white);
-    needle.position.set(x,1.12,-.46); needle.rotation.z=-.58+i*.18; root.add(needle);
-    const center=new THREE.Mesh(new THREE.CircleGeometry(.012,16),amber);
-    center.position.set(x,1.12,-.452); root.add(center);
+    const needle=new THREE.Mesh(new THREE.BoxGeometry(.009,.09,.008),white);
+    needle.position.set(x,1.19,-.46); needle.rotation.z=-.58+i*.18; root.add(needle);
+    const center=new THREE.Mesh(new THREE.CircleGeometry(.013,16),amber);
+    center.position.set(x,1.19,-.452); root.add(center);
   }
+  box(root,[.12,.09,.018],[.01,1.19,-.475],screen);
 
-  // Center multimedia display, vents and climate controls.
-  box(root,[.48,.28,.055],[.34,1.105,-.57],trim);
-  box(root,[.405,.205,.025],[.34,1.11,-.535],screen);
-  box(root,[.48,.045,.045],[.34,1.285,-.57],black);
-  for(let i=0;i<5;i++) box(root,[.055,.018,.025],[.16+i*.09,1.285,-.535],brushed);
-  box(root,[.45,.11,.06],[.34,.89,-.54],black);
-  for(let i=0;i<3;i++){
-    cylinder(root,.025,.025,.018,[.19+i*.15,.89,-.50],brushed);
-  }
+  // Center display, air vents and climate controls.
+  box(root,[.50,.30,.06],[.35,1.16,-.57],trim);
+  box(root,[.42,.22,.025],[.35,1.165,-.535],screen);
+  box(root,[.48,.045,.045],[.35,1.345,-.57],black);
+  for(let i=0;i<5;i++) box(root,[.055,.018,.025],[.17+i*.09,1.345,-.535],brushed);
+  box(root,[.48,.12,.06],[.35,.94,-.54],black);
+  for(let i=0;i<3;i++) cylinder(root,.027,.027,.02,[.19+i*.16,.94,-.50],brushed);
 
-  // Center tunnel and gear selector.
-  box(root,[.48,.17,.82],[.34,.64,-.05],softLeather);
-  box(root,[.28,.045,.34],[.34,.755,-.25],trim);
-  box(root,[.11,.20,.11],[.34,.86,-.22],black);
-  box(root,[.13,.055,.13],[.34,.97,-.22],brushed);
-  box(root,[.36,.045,.24],[.34,.765,.20],leather);
+  // Center tunnel, selector and hand-rest.
+  box(root,[.50,.19,.82],[.34,.67,-.05],softLeather);
+  box(root,[.30,.05,.34],[.34,.79,-.25],trim);
+  box(root,[.11,.20,.11],[.34,.89,-.22],black);
+  box(root,[.13,.06,.13],[.34,1.00,-.22],brushed);
+  box(root,[.38,.05,.25],[.34,.80,.20],leather);
 
-  // Three-spoke steering wheel, clearly visible from the driver's seat.
+  // Larger, higher three-spoke steering wheel, moved into the driver's field of view.
   const wheelPivot=new THREE.Group();
-  wheelPivot.position.set(-.43,1.015,-.30);
+  wheelPivot.position.set(-.43,1.20,-.10);
   root.add(wheelPivot);
-  const wheel=new THREE.Mesh(new THREE.TorusGeometry(.255,.034,14,64),black);
+  const wheel=new THREE.Mesh(new THREE.TorusGeometry(.285,.038,14,64),black);
   wheelPivot.add(wheel);
-  const innerRing=new THREE.Mesh(new THREE.TorusGeometry(.218,.006,8,48),brushed);
+  const innerRing=new THREE.Mesh(new THREE.TorusGeometry(.246,.007,8,48),brushed);
   wheelPivot.add(innerRing);
-  const hub=new THREE.Mesh(new THREE.CylinderGeometry(.078,.078,.045,32),trim);
+  const hub=new THREE.Mesh(new THREE.CylinderGeometry(.083,.083,.05,32),trim);
   hub.rotation.x=Math.PI/2; wheelPivot.add(hub);
-  box(wheelPivot,[.035,.34,.045],[0,0,-.012],brushed);
-  const spokeL=box(wheelPivot,[.20,.035,.045],[-.105,-.045,-.012],brushed);
+  box(wheelPivot,[.038,.37,.05],[0,0,-.012],brushed);
+  const spokeL=box(wheelPivot,[.22,.04,.05],[-.115,-.05,-.012],brushed);
   spokeL.rotation.z=-.48;
-  const spokeR=box(wheelPivot,[.20,.035,.045],[.105,-.045,-.012],brushed);
+  const spokeR=box(wheelPivot,[.22,.04,.05],[.115,-.05,-.012],brushed);
   spokeR.rotation.z=.48;
-  const emblem=new THREE.Mesh(new THREE.CircleGeometry(.035,32),amber);
-  emblem.position.set(0,0,.028); wheelPivot.add(emblem);
+  const emblem=new THREE.Mesh(new THREE.CircleGeometry(.038,32),amber);
+  emblem.position.set(0,0,.03); wheelPivot.add(emblem);
 
-  // Door panels, armrests and side mirrors.
-  box(root,[.16,.48,1.12],[-1.04,.83,.02],leather);
-  box(root,[.16,.48,1.12],[1.04,.83,.02],leather);
-  box(root,[.20,.075,.45],[-1.0,.73,.05],softLeather);
-  box(root,[.20,.075,.45],[1.0,.73,.05],softLeather);
+  // Door panels, armrests and mirrors.
+  box(root,[.16,.48,1.12],[-1.04,.85,.02],leather);
+  box(root,[.16,.48,1.12],[1.04,.85,.02],leather);
+  box(root,[.20,.075,.45],[-1.0,.75,.05],softLeather);
+  box(root,[.20,.075,.45],[1.0,.75,.05],softLeather);
   box(root,[.22,.09,.30],[-1.12,1.20,-.32],black);
   box(root,[.22,.09,.30],[1.12,1.20,-.32],black);
 
   const camera=new THREE.PerspectiveCamera(76,innerWidth/innerHeight,.05,1300);
-  camera.position.set(-.12,1.48,.15);
+  camera.position.set(-.12,1.48,.20);
   root.add(camera);
 
   const headlightL=new THREE.SpotLight(0xffe5b5,150,115,Math.PI/7,.45,1.3);
