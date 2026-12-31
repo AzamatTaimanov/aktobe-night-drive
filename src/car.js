@@ -143,6 +143,89 @@ export function createCar(scene) {
   const emblem=new THREE.Mesh(new THREE.CircleGeometry(.029,32),amber);
   emblem.position.set(0,0,.03); wheelPivot.add(emblem);
 
+  // Driver's hands and sleeves: visible first-person silhouette around the wheel.
+  const skin = new THREE.MeshStandardMaterial({
+    color: 0xb8794e, roughness: 0.82, metalness: 0
+  });
+  const sleeve = new THREE.MeshStandardMaterial({
+    color: 0x17191d, roughness: 0.94
+  });
+  function tube(parent, points, radius, material) {
+    const curve = new THREE.CatmullRomCurve3(
+      points.map(p => new THREE.Vector3(...p))
+    );
+    const mesh = new THREE.Mesh(
+      new THREE.TubeGeometry(curve, 18, radius, 8, false), material
+    );
+    mesh.castShadow = true;
+    parent.add(mesh);
+    return mesh;
+  }
+  for (const side of [-1, 1]) {
+    const arm = new THREE.Group();
+    wheelPivot.add(arm);
+    tube(arm, [
+      [side*.49,-.43,.28],
+      [side*.39,-.31,.20],
+      [side*.27,-.17,.12],
+      [side*.16,.055,.045]
+    ], .075, sleeve);
+    const palm = new THREE.Mesh(new THREE.SphereGeometry(.075,18,14),skin);
+    palm.position.set(side*.145,.105,.035);
+    palm.scale.set(.82,1.12,.72);
+    arm.add(palm);
+    // Four curved fingers wrap around the steering-wheel rim.
+    for(let finger=0;finger<4;finger++){
+      const x=side*(.105+finger*.027);
+      const y=.16-finger*.018;
+      tube(arm,[
+        [x,y,.025],
+        [x+side*.012,y+.035,.012],
+        [x+side*.018,y+.055,-.012]
+      ],.014,skin);
+    }
+    tube(arm,[
+      [side*.095,.095,.055],
+      [side*.055,.055,.015],
+      [side*.075,.005,-.005]
+    ],.019,skin);
+  }
+
+  // Rear-view mirror, mounted high on the windscreen header.
+  const mirrorHousing = new THREE.Mesh(
+    new THREE.BoxGeometry(.48,.115,.055), black
+  );
+  mirrorHousing.position.set(-.05,1.69,-.39);
+  mirrorHousing.rotation.x=-.10;
+  root.add(mirrorHousing);
+  const mirrorGlass = new THREE.Mesh(
+    new THREE.BoxGeometry(.435,.078,.008),
+    new THREE.MeshStandardMaterial({
+      color:0x4d555d, metalness:.62, roughness:.22,
+      emissive:0x101820
+    })
+  );
+  mirrorGlass.position.set(-.05,1.69,-.355);
+  mirrorGlass.rotation.x=-.10;
+  root.add(mirrorGlass);
+
+  // Driver-side exterior mirror, kept at the far left edge of the view.
+  const sideMirror = new THREE.Mesh(
+    new THREE.BoxGeometry(.22,.13,.10), black
+  );
+  sideMirror.position.set(-1.12,1.17,-.02);
+  sideMirror.rotation.y=-.18;
+  root.add(sideMirror);
+  const sideMirrorGlass = new THREE.Mesh(
+    new THREE.BoxGeometry(.19,.095,.008),
+    new THREE.MeshStandardMaterial({
+      color:0x59636b, metalness:.55, roughness:.24
+    })
+  );
+  sideMirrorGlass.position.set(-1.12,1.17,.035);
+  sideMirrorGlass.rotation.y=-.18;
+  root.add(sideMirrorGlass);
+
   // Door panels, armrests and mirrors.
   box(root,[.16,.48,1.12],[-1.04,.85,.02],leather);
   box(root,[.16,.48,1.12],[1.04,.85,.02],leather);
@@ -152,7 +235,7 @@ export function createCar(scene) {
   box(root,[.22,.09,.30],[1.12,1.20,-.32],black);
 
   const camera=new THREE.PerspectiveCamera(76,innerWidth/innerHeight,.05,1300);
-  camera.position.set(-.48,1.44,.22);
+  camera.position.set(-.48,1.48,.52);
   root.add(camera);
 
   const headlightL=new THREE.SpotLight(0xffe5b5,150,115,Math.PI/7,.45,1.3);
